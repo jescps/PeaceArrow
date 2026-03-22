@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Bárbara Conquista de las Indias</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600&family=Cinzel+Decorative:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --obsidian: #0a0705;
+    --ember: #c4501a;
+    --gold: #d4a843;
+    --blood: #8b1a1a;
+    --smoke: #2a2018;
+    --ash: #9a8e7a;
+    --paper: #e8dcc8;
+    --fog: #6b5f4e;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { background:var(--obsidian); color:var(--paper); font-family:'Cormorant Garamond',Georgia,serif; overflow-x:hidden; }
+
+  #particles { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+  .spark { position:absolute; bottom:-10px; border-radius:50%; background:var(--ember); animation:rise linear infinite; opacity:0; }
+  @keyframes rise {
+    0%   { transform:translateY(0) translateX(0) scale(1); opacity:0; }
+    10%  { opacity:.8; }
+    50%  { opacity:.4; transform:translateY(-40vh) translateX(var(--drift)) scale(.6); }
+    100% { transform:translateY(-100vh) translateX(var(--drift2)) scale(0); opacity:0; }
+  }
+
+  #cover { position:relative; height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; z-index:1; overflow:hidden; }
+  #cover::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 60% 80% at 50% 60%,rgba(196,80,26,.12) 0%,transparent 70%),radial-gradient(ellipse 40% 40% at 50% 100%,rgba(139,26,26,.3) 0%,transparent 60%); }
+  .glyph-border { position:absolute; top:0; left:0; right:0; height:4px; background:linear-gradient(90deg,transparent,var(--ember),var(--gold),var(--ember),transparent); }
+  .glyph-border-bottom { position:absolute; bottom:0; left:0; right:0; height:4px; background:linear-gradient(90deg,transparent,var(--blood),var(--ember),var(--blood),transparent); }
+  .year-badge { font-family:'Cinzel',serif; font-size:.7rem; letter-spacing:.4em; color:var(--ember); text-transform:uppercase; margin-bottom:2rem; opacity:0; animation:fadeUp 1s ease .3s forwards; }
+  .cover-title { font-family:'Cinzel Decorative',serif; font-size:clamp(2rem,7vw,5rem); font-weight:400; line-height:1.1; color:var(--paper); text-shadow:0 0 60px rgba(196,80,26,.4),0 2px 4px rgba(0,0,0,.8); opacity:0; animation:fadeUp 1.2s ease .6s forwards; max-width:800px; padding:0 2rem; }
+  .cover-subtitle { font-family:'Cinzel',serif; font-size:clamp(.65rem,1.5vw,.85rem); letter-spacing:.5em; color:var(--gold); margin-top:1.5rem; opacity:0; animation:fadeUp 1s ease 1s forwards; text-transform:uppercase; }
+  .divider { width:120px; height:1px; background:linear-gradient(90deg,transparent,var(--gold),transparent); margin:2rem auto; opacity:0; animation:fadeUp 1s ease 1.2s forwards; }
+  .cover-tagline { font-style:italic; font-size:clamp(1rem,2.5vw,1.3rem); color:var(--ash); max-width:500px; line-height:1.7; opacity:0; animation:fadeUp 1s ease 1.4s forwards; padding:0 2rem; }
+  .scroll-cta { position:absolute; bottom:3rem; left:50%; transform:translateX(-50%); opacity:0; animation:fadeUp 1s ease 2s forwards; display:flex; flex-direction:column; align-items:center; gap:.5rem; cursor:pointer; }
+  .scroll-cta span { font-family:'Cinzel',serif; font-size:.6rem; letter-spacing:.4em; color:var(--fog); text-transform:uppercase; }
+  .scroll-arrow { width:1px; height:40px; background:linear-gradient(to bottom,var(--ember),transparent); animation:pulse-arrow 2s ease-in-out infinite; }
+  @keyframes pulse-arrow { 0%,100%{transform:scaleY(1);opacity:.6} 50%{transform:scaleY(1.3);opacity:1} }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+  #reader { position:relative; z-index:1; max-width:720px; margin:0 auto; padding:0 2rem 15vh; }
+
+  .chapter-header { padding:10vh 0 6vh; text-align:center; opacity:0; transform:translateY(30px); transition:opacity .9s ease,transform .9s ease; }
+  .chapter-header.visible { opacity:1; transform:translateY(0); }
+  .chapter-label { font-family:'Cinzel',serif; font-size:.65rem; letter-spacing:.5em; color:var(--ember); text-transform:uppercase; display:block; margin-bottom:1rem; }
+  .chapter-title { font-family:'Cinzel',serif; font-size:clamp(1.2rem,3.5vw,2rem); font-weight:600; color:var(--paper); line-height:1.3; }
+  .chapter-location { font-style:italic; font-size:.9rem; color:var(--fog); margin-top:.8rem; }
+  .chapter-divider { display:flex; align-items:center; gap:1rem; margin:3vh 0; opacity:0; transition:opacity .8s ease .2s; }
+  .chapter-divider.visible { opacity:1; }
+  .chapter-divider::before,.chapter-divider::after { content:''; flex:1; height:1px; background:linear-gradient(90deg,transparent,var(--smoke)); }
+  .chapter-divider span { color:var(--ember); font-size:.8rem; }
+
+  .section-title { font-family:'Cinzel',serif; font-size:.75rem; letter-spacing:.4em; color:var(--gold); text-transform:uppercase; text-align:center; padding:6vh 0 3vh; opacity:0; transform:translateY(20px); transition:opacity .7s ease,transform .7s ease; }
+  .section-title.visible { opacity:1; transform:translateY(0); }
+
+  .paragraph { font-size:clamp(1.05rem,2vw,1.18rem); line-height:1.95; color:var(--paper); margin-bottom:1.8em; font-weight:300; opacity:0; transform:translateY(24px); transition:opacity .8s ease,transform .8s ease; text-align:justify; hyphens:auto; }
+  .paragraph.visible { opacity:1; transform:translateY(0); }
+  .paragraph:first-of-type::first-letter { font-size:4em; float:left; line-height:.75; margin:.08em .08em 0 0; color:var(--ember); font-family:'Cinzel Decorative',serif; font-weight:400; text-shadow:0 0 30px rgba(196,80,26,.5); }
+
+  .dialogue { font-size:clamp(1.05rem,2vw,1.18rem); line-height:1.9; color:#d8c9a8; margin:1.4em 0; padding-left:2em; border-left:2px solid rgba(196,80,26,.35); font-style:italic; opacity:0; transform:translateX(-10px); transition:opacity .7s ease,transform .7s ease; }
+  .dialogue.visible { opacity:1; transform:translateX(0); }
+
+  .nahuatl { color:var(--gold); font-style:italic; border-bottom:1px dotted rgba(212,168,67,.4); cursor:help; }
+
+  .scene-break { text-align:center; padding:4vh 0; opacity:0; transition:opacity .8s ease; color:var(--fog); font-size:1.2rem; letter-spacing:.5em; }
+  .scene-break.visible { opacity:1; }
+
+  .atmosphere-quote { background:linear-gradient(135deg,rgba(196,80,26,.06),rgba(139,26,26,.08)); border:1px solid rgba(196,80,26,.15); border-left:3px solid var(--blood); padding:2rem 2.5rem; margin:4vh 0; font-style:italic; font-size:clamp(1.1rem,2.2vw,1.3rem); line-height:1.85; color:#cfc0a0; opacity:0; transform:translateY(20px); transition:opacity .9s ease,transform .9s ease; }
+  .atmosphere-quote.visible { opacity:1; transform:translateY(0); }
+
+  #progress-bar { position:fixed; top:0; left:0; width:0%; height:2px; background:linear-gradient(90deg,var(--blood),var(--ember),var(--gold)); z-index:100; transition:width .1s linear; box-shadow:0 0 8px rgba(196,80,26,.6); }
+
+  #hud { position:fixed; top:1rem; right:1.5rem; z-index:100; display:flex; flex-direction:column; align-items:flex-end; gap:.3rem; opacity:0; transition:opacity .5s ease; }
+  #hud.visible { opacity:1; }
+  .hud-title { font-family:'Cinzel',serif; font-size:.55rem; letter-spacing:.3em; color:var(--fog); text-transform:uppercase; }
+  .hud-progress { font-family:'Cinzel',serif; font-size:.65rem; color:var(--ember); letter-spacing:.15em; }
+
+  #audio-btn { background:rgba(196,80,26,.12); border:1px solid rgba(196,80,26,.3); color:var(--ash); font-family:'Cinzel',serif; font-size:.55rem; letter-spacing:.2em; padding:.35rem .7rem; cursor:pointer; display:flex; align-items:center; gap:.4rem; transition:all .3s ease; border-radius:2px; text-transform:uppercase; }
+  #audio-btn:hover { background:rgba(196,80,26,.25); border-color:var(--ember); color:var(--paper); }
+  #audio-btn.active { background:rgba(196,80,26,.2); border-color:var(--ember); color:var(--ember); }
+  #audio-scene-name { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:.62rem; color:var(--fog); text-align:right; min-height:1em; transition:opacity .5s ease; }
+
+  #war-flash { position:fixed; inset:0; background:rgba(139,26,26,0); pointer-events:none; z-index:50; transition:background .4s ease; }
+  #war-flash.flash { background:rgba(139,26,26,.18); }
+
+  #vignette-top { position:fixed; top:0; left:0; right:0; height:120px; background:linear-gradient(to bottom,var(--obsidian),transparent); pointer-events:none; z-index:10; }
+  #vignette-bottom { position:fixed; bottom:0; left:0; right:0; height:160px; background:linear-gradient(to top,var(--obsidian),transparent); pointer-events:none; z-index:10; }
+
+  .chapter-end { text-align:center; padding:8vh 0 4vh; opacity:0; transition:opacity 1s ease; }
+  .chapter-end.visible { opacity:1; }
+  .chapter-end-line { width:200px; height:1px; background:linear-gradient(90deg,transparent,var(--ember),transparent); margin:0 auto 2rem; }
+  .chapter-end-text { font-family:'Cinzel',serif; font-size:.6rem; letter-spacing:.5em; color:var(--fog); text-transform:uppercase; }
+
+  @media (max-width:600px) { #reader{padding:0 1.4rem 15vh} .paragraph{text-align:left} }
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+<div id="vignette-top"></div>
+<div id="vignette-bottom"></div>
+<div id="war-flash"></div>
+<div id="particles"></div>
+
+<div id="hud">
+  <span class="hud-title">La Bárbara Conquista</span>
+  <span class="hud-progress" id="hud-pct">0%</span>
+  <button id="audio-btn" onclick="toggleAudio()">
+    <span id="audio-icon">🔇</span>
+    <span id="audio-label">Activar sonido</span>
+  </button>
+  <span id="audio-scene-name"></span>
+</div>
+
+<section id="cover">
+  <div class="glyph-border"></div>
+  <div class="glyph-border-bottom"></div>
+  <p class="year-badge">Cuba · 1511</p>
+  <h1 class="cover-title">La Bárbara Conquista<br>de las Indias</h1>
+  <p class="cover-subtitle">Una novela de sangre, fuego y resistencia</p>
+  <div class="divider"></div>
+  <p class="cover-tagline">«Los dioses barbudos regresarán del oriente para reclamar sus dominios. Esos no son dioses — los dioses no queman a los niños.»</p>
+  <div class="scroll-cta" onclick="document.getElementById('reader').scrollIntoView({behavior:'smooth'})">
+    <span>Comenzar</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<div id="reader">
+
+  <div class="chapter-header reveal">
+    <span class="chapter-label">Capítulo I</span>
+    <h2 class="chapter-title">«Las Visiones en las Estrellas»</h2>
+    <p class="chapter-location">Isla de Cuba · Primavera de 1511</p>
+  </div>
+  <div class="chapter-divider reveal"><span>✦</span></div>
+
+  <div class="section-title reveal" data-scene="noche-caribe">I. Cosmos de Sangre</div>
+  <p class="paragraph reveal" data-scene="noche-caribe">La noche olía a guayaba madura y sal marina, una fragancia embriagadora que se deslizaba como un susurro entre los árboles y se posaba sobre la piel como un velo de promesas ancestrales. El aire, cargado de humedad, traía consigo el eco lejano de las olas rompiendo contra los acantilados, un canto eterno que resonaba en el alma de Citlali mientras extendía el códice de piel de venado sobre las piedras del teocalli abandonado.</p>
+  <p class="paragraph reveal">Las sombras de las palmas reales, altas y esbeltas como guardianes del tiempo, se mecían con la brisa nocturna, tejiendo jeroglíficos efímeros sobre la faz pálida de la luna. Era como si la noche misma intentara revelarle un mensaje, un secreto codificado en la luz y la oscuridad, en el baile de las sombras que danzaban sobre el suelo sagrado.</p>
+  <p class="paragraph reveal">Citlali, con sus dedos temblorosos como alas de mariposa, recorría los símbolos del códice, aquellos que había aprendido en Tenochtitlan, en los días dorados de su juventud, antes de que el amor la llevara a seguir a Mixcóatl hasta esta isla que los taínos llamaban <span class="nahuatl" title="nombre taíno de Cuba">Cubanacán</span>. Cada trazo, cada figura pintada en la piel de venado, era un puente entre la grandeza de su pueblo y la incertidumbre de su presente.</p>
+  <p class="paragraph reveal">Mixcóatl, inmóvil como un árbol de ceiba arraigado en la tierra, observaba el mar desde el acantilado. Su figura, recortada contra el horizonte oscuro, parecía fundirse con la noche, como si él mismo fuera parte de la isla, un espíritu antiguo nacido de la selva y el océano. Sus músculos se tensaban bajo los tatuajes azules que Citlali había pintado con añil durante la última luna llena, cada línea y curva una historia grabada en su piel.</p>
+  <div class="atmosphere-quote reveal">El jaguar de su pecho derecho, con sus fauces abiertas y sus ojos fieros, narraba la primera vez que mató a un conquistador en Yucatán, un acto de valentía y desesperación que lo marcó para siempre.</div>
+
+  <p class="dialogue reveal" data-scene="presagio">—<span class="nahuatl" title="Gracias, Sol">Tlazohcamati, Tonatiuh</span>— susurró Citlali al sol poniente, sus dedos trazando la órbita de Venus en el códice —. Mixcóatl, <span class="nahuatl" title="la luna busca">in coyolxauhqui temoa</span>. Mira las estrellas... tiemblan como niños asustados.</p>
+  <p class="paragraph reveal">Señaló hacia el horizonte donde tres carabelas desplegaban velas como alas de murciélago ensangrentadas. Las embarcaciones de Diego Velázquez cortaban las aguas como cuchillos, y en sus mástiles ondeaban pendones con cruces rojas que parecían heridas abiertas contra el cielo crepuscular.</p>
+  <p class="paragraph reveal">Mixcóatl apretó su <span class="nahuatl" title="lanzadardos mesoamericano">atlatl</span> tallado en madera de cedro. Su torso pintado con jaguares azules parecía respirar con vida propia.</p>
+  <p class="dialogue reveal">—<span class="nahuatl" title="¿Qué mensaje traen?">¿Tle ximocuitlahui in nemi?</span> —rugió, mientras abajo en la playa, los pescadores taínos corrían como iguanas asustadas hacia la selva, arrastrando a sus hijos entre gritos de pánico.</p>
+  <p class="paragraph reveal">Citlali alzó un cristal de obsidiana del tamaño de su puño, pulido hasta convertirse en un espejo negro perfecto:</p>
+  <p class="dialogue reveal">—El <span class="nahuatl" title="espejo ritual de obsidiana">tezcatl</span> muestra hombres pálidos como la muerte, montando ciervos sin cuernos que escupen fuego por los ollares. Sus espadas... lloran lumbre de oro y sus corazones laten sedientos de sangre.</p>
+  <p class="paragraph reveal" data-scene="presagio">Un estruendo sacudió la costa como el rugido de Tezcatlipoca. Primeros disparos de arcabuz que despertaron a los murciélagos de las cuevas cercanas.</p>
+  <p class="dialogue reveal">—¿Recuerdas las palabras del tlatoani Moctezuma? —preguntó Citlali, enrollando cuidadosamente el códice—. «Los dioses barbudos regresarán del oriente para reclamar sus dominios».</p>
+  <p class="dialogue reveal">—Esos no son dioses —escupió Mixcóatl—. Los dioses no violan a las doncellas ni queman a los niños. Son <span class="nahuatl" title="demonios del cielo nocturno">tzitzimimeh</span> que devoran almas.</p>
+  <p class="dialogue reveal">—Entonces lucharemos contra los demonios, <span class="nahuatl" title="guerrero mío">yaotl</span>. Pero primero debemos aprender sus debilidades.</p>
+
+  <div class="scene-break reveal">✦ ✦ ✦</div>
+
+  <div class="section-title reveal" data-scene="playa-tension">II. El Baúl del Infierno</div>
+  <p class="paragraph reveal" data-scene="playa-tension">Álvaro de Mendoza, con su armadura oxidada por la sal inclemente del Caribe, emergió de las brumas marinas como una figura esculpida por el tiempo y la adversidad. El acero, que alguna vez resplandeció bajo el sol de Castilla, ahora portaba las marcas de su travesía: grietas y manchas parduscas que narraban meses de lucha contra el viento y las olas.</p>
+  <p class="paragraph reveal">Sus botas de cuero agrietado, endurecidas por el salitre y el sol, pisaron la arena blanca de Baracoa con un crujido sordo, cada paso un eco del viaje que lo había arrastrado hasta este rincón del mundo. El metal de su celada, abollado pero firme, capturaba las primeras luces del amanecer.</p>
+  <p class="paragraph reveal">Tras él, veinte soldados empujaban una hilera de grilletes que se arrastraban con un lamento metálico, un canto fúnebre que rasgaba el silencio del alba. Los pies sangrantes de los prisioneros taínos —hombres de hombros caídos, mujeres de rostros cenizos, niños de pasos tambaleantes— marcaban la tierra con un reguero escarlata, como si la isla misma llorara su despojo.</p>
+
+  <p class="dialogue reveal" data-scene="tension-conquista">—¡Por Santiago y cierra España! —bramó Mendoza a sus hombres, su grito un estandarte de fe retorcida y ambición desmedida—. Esa aldea es nuestra por derecho divino. Niños y mujeres vivos para las minas y las encomiendas... ¡el resto, carnicería! El que traiga más cabezas recibirá doble ración de vino.</p>
+  <p class="paragraph reveal">Fray Bartolomé de las Casas, un joven franciscano de apenas veinticinco años, se acercó tímidamente al capitán Mendoza. Sus manos, pálidas y nerviosas, jugueteaban con las cuentas de un rosario, como si en esos pequeños trozos de madera buscara anclar su fe tambaleante.</p>
+  <p class="dialogue reveal">—Capitán Mendoza, ¿no sería mejor intentar la conversión pacífica? Cristo predicó la mansedumbre, el amor por el prójimo… ¿No deberíamos seguir su ejemplo?</p>
+  <p class="paragraph reveal">No pudo terminar. El capitán lo interrumpió con una carcajada áspera, un sonido que cortó el aire como el chasquido de un látigo.</p>
+  <p class="dialogue reveal" data-scene="tension-conquista">—¡Padre, estos salvajes solo entienden el lenguaje del acero! ¿Acaso no leyó vuestra merced las bulas papales? El Santo Padre nos ha encomendado cristianizar estas tierras por todos los medios necesarios. ¡Todos los medios! ¿Qué cree que significan esas palabras, fraile?</p>
+  <p class="paragraph reveal">El fraile sintió un nudo en el pecho, un dolor sordo que le apretaba el corazón. Tragó saliva, y con un esfuerzo que le hizo temblar la voz, respondió:</p>
+  <p class="dialogue reveal">—Pero, capitán, ¿no ve que son hombres como nosotros? Tienen almas, sienten dolor, aman a sus hijos… ¿Cómo podemos llamarnos cristianos si les negamos la misericordia?</p>
+  <p class="dialogue reveal">—Mansedumbre, dice… —murmuró Mendoza, sacudiendo la cabeza—. Aquí, padre, la mansedumbre es un veneno. Guarde sus palabras bonitas para los altares; en estas tierras, solo el fuerte sobrevive.</p>
+
+  <div class="scene-break reveal">✦ ✦ ✦</div>
+
+  <div class="section-title reveal" data-scene="selva-profunda">III. El Cacique Hatuey</div>
+  <p class="paragraph reveal" data-scene="selva-profunda">Mientras tanto, en la selva de Cuba, un tapiz de verdes infinitos se alzaba como un refugio vivo, un santuario donde el rumor de las hojas danzaba con el canto esquivo de las aves ocultas en el follaje. Allí, Hatuey —cacique fugado de La Española después de ver morir a su familia bajo el yugo de los invasores— emergió entre heliconias gigantes cuyas hojas, anchas como escudos taínos, goteaban rocío matutino.</p>
+  <p class="paragraph reveal">Su brazo izquierdo, un lienzo de carne castigada, mostraba cicatrices de cadenas que se retorcían como raíces negras sobre su piel bronceada. Esas marcas, recuerdos imborrables de sus días como esclavo en las minas de oro de La Española, no eran solo surcos en su cuerpo, sino heridas abiertas en su espíritu.</p>
+  <p class="dialogue reveal">—¡Mixcóatl! —jadeó Hatuey, su voz un eco ronco que reverberaba entre los troncos musgosos—. ¡Hermano de armas! Escucha: estos demonios adoran un dios dorado que devora pueblos enteros. En Quisqueya mataron a mi hijo Guarocuya por negarse a revelar dónde escondíamos el oro del río. Lo despedazaron vivo...</p>
+  <p class="paragraph reveal">Su voz se quebró como una rama seca bajo el peso de la memoria. La selva misma pareció guardar silencio, como si honrara el sufrimiento de un padre despojado de su sangre.</p>
+  <p class="paragraph reveal">Mixcóatl, erguido como un árbol de ceiba, desenvainó su <span class="nahuatl" title="espada de madera con navajas de obsidiana">macuahuitl</span> con un gesto ceremonioso. El arma, heredada de su abuelo, brillaba con un fulgor oscuro, sus navajas de obsidiana incrustadas como dientes de jaguar listos para morder.</p>
+  <p class="dialogue reveal">—¿Y lucharán tus guerreros, hermano? ¿Cuántos hombres puedes reunir? —preguntó, su voz un trueno lejano que prometía tormenta.</p>
+  <p class="paragraph reveal">Hatuey, con la astucia de un zorro que ha aprendido a sobrevivir en un mundo de lobos, abrió un zurrón de fibra de henequén. El aire se llenó del aroma picante del ají molido, un polvo rojo como la sangre que pronto derramarían sus enemigos.</p>
+
+  <p class="dialogue reveal" data-scene="pacto-guerra">—Lucharé con astucia —declaró, sus ojos brillando con una luz que desafiaba la oscuridad—. Cuando sus «caballos» caigan en mis trampas cubiertas de espinas de cactus, cuando respiren este veneno que quema los ojos... entonces veremos si son inmortales.</p>
+  <div class="atmosphere-quote reveal" data-scene="pacto-guerra">En ese momento, bajo el dosel de la selva que susurraba secretos antiguos, dos mundos se unían en un pacto de resistencia. Hatuey y Mixcóatl, hijos de culturas distantes pero hermanados por la opresión, forjaban una alianza que desafiaría el acero y la cruz de los invasores.</div>
+
+  <div class="chapter-end reveal">
+    <div class="chapter-end-line"></div>
+    <p class="chapter-end-text">Continúa en el Capítulo II</p>
+  </div>
+
+</div>
+
+<script>
+const PEL = document.getElementById('particles');
+function addSpark(extra){
+  const s=document.createElement('div'); s.className='spark';
+  const drift=(Math.random()-.5)*(extra?120:60);
+  const size=extra?2+Math.random()*4:1+Math.random()*3;
+  const hue=extra?'#ff4400':(Math.random()>.6?'#d4a843':Math.random()>.5?'#c4501a':'#ff6b2b');
+  s.style.cssText=`left:${Math.random()*100}%;animation-duration:${extra?2+Math.random()*3:4+Math.random()*8}s;animation-delay:-${Math.random()*(extra?.5:8)}s;--drift:${drift}px;--drift2:${drift+(Math.random()-.5)*40}px;width:${size}px;height:${size}px;background:${hue};box-shadow:0 0 ${size*2}px ${hue};`;
+  PEL.appendChild(s);
+  if(extra) setTimeout(()=>s.remove(),5000);
+}
+for(let i=0;i<25;i++) addSpark(false);
+function warBurst(){ for(let i=0;i<35;i++) addSpark(true); }
+
+let AC=null, MG=null, audioActive=false;
+let currentScene=null, activeNodes=[], lastScene=null;
+
+function mkNoise(ac){
+  const buf=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate);
+  const d=buf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+  const s=ac.createBufferSource(); s.buffer=buf; s.loop=true; return s;
+}
+function mkOsc(ac,type,freq){ const o=ac.createOscillator(); o.type=type; o.frequency.value=freq; return o; }
+function mkG(ac,v){ const g=ac.createGain(); g.gain.value=v; return g; }
+function mkLPF(ac,f){ const x=ac.createBiquadFilter(); x.type='lowpass'; x.frequency.value=f; return x; }
+function mkBPF(ac,f,q){ const x=ac.createBiquadFilter(); x.type='bandpass'; x.frequency.value=f; x.Q.value=q; return x; }
+function mkHPF(ac,f){ const x=ac.createBiquadFilter(); x.type='highpass'; x.frequency.value=f; return x; }
+function mkLFO(ac,freq,depth,tgt){
+  const l=mkOsc(ac,'sine',freq), lg=mkG(ac,depth);
+  l.connect(lg); lg.connect(tgt); l.start(); return l;
+}
+function mkRev(ac,sec=1.5){
+  const len=ac.sampleRate*sec, buf=ac.createBuffer(2,len,ac.sampleRate);
+  for(let c=0;c<2;c++){ const d=buf.getChannelData(c); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.2); }
+  const cv=ac.createConvolver(); cv.buffer=buf; return cv;
+}
+
+function playFlute(ac,out,freq,vol=0.06,dur=0.8,delayMs=0){
+  setTimeout(()=>{
+    if(!audioActive) return;
+    const now=ac.currentTime;
+    const car=mkOsc(ac,'sine',freq);
+    const mod=mkOsc(ac,'sine',freq*2.02), modG=mkG(ac,freq*0.75);
+    mod.connect(modG); modG.connect(car.frequency);
+    const vib=mkOsc(ac,'sine',5.8), vibG=mkG(ac,5.5);
+    vib.connect(vibG); vibG.connect(car.frequency);
+    const env=mkG(ac,0);
+    car.connect(env);
+    const rev=mkRev(ac,1.1), revG=mkG(ac,0.28);
+    env.connect(rev); rev.connect(revG); revG.connect(out);
+    env.connect(out);
+    env.gain.setTargetAtTime(vol,now,0.04);
+    env.gain.setTargetAtTime(vol*.65,now+dur*.45,0.1);
+    env.gain.setTargetAtTime(0,now+dur,0.07);
+    car.start(now); mod.start(now); vib.start(now);
+    const stop=now+dur+0.6;
+    car.stop(stop); mod.stop(stop); vib.stop(stop);
+  },delayMs);
+}
+
+function playDrum(ac,out,freq=80,vol=0.25,type='kick',delayMs=0){
+  setTimeout(()=>{
+    if(!audioActive) return;
+    const now=ac.currentTime;
+    if(type==='kick'){
+      const o=mkOsc(ac,'sine',freq), g=mkG(ac,0), lp=mkLPF(ac,280);
+      o.connect(lp); lp.connect(g); g.connect(out);
+      o.frequency.setTargetAtTime(freq*.18,now,0.06);
+      g.gain.setTargetAtTime(vol,now,0.001); g.gain.setTargetAtTime(0,now+.32,0.09);
+      o.start(now); o.stop(now+.7);
+    } else if(type==='snare'){
+      const o=mkOsc(ac,'triangle',195), og=mkG(ac,0);
+      o.connect(og); og.connect(out);
+      og.gain.setTargetAtTime(vol*.38,now,0.001); og.gain.setTargetAtTime(0,now+.14,0.04);
+      o.start(now); o.stop(now+.4);
+      const n=mkNoise(ac), hpf=mkHPF(ac,1800), ng=mkG(ac,0);
+      n.connect(hpf); hpf.connect(ng); ng.connect(out);
+      ng.gain.setTargetAtTime(vol*.32,now,0.001); ng.gain.setTargetAtTime(0,now+.11,0.04);
+      n.start(now); n.stop(now+.4);
+    } else if(type==='war'){
+      const o=mkOsc(ac,'sine',freq*.48), g=mkG(ac,0);
+      const rev=mkRev(ac,.7), rg=mkG(ac,.22);
+      o.connect(g); g.connect(rev); rev.connect(rg); rg.connect(out); g.connect(out);
+      o.frequency.setTargetAtTime(freq*.15,now,0.12);
+      g.gain.setTargetAtTime(vol*1.4,now,0.003); g.gain.setTargetAtTime(0,now+.65,0.16);
+      o.start(now); o.stop(now+1.3);
+    }
+  },delayMs);
+}
+
+function buildDrone(ac,out,base,intensity){
+  const ns=[];
+  [[base,0.015],[base*1.498,0.009],[base*1.414,0.006]].forEach(([f,v],i)=>{
+    const o=mkOsc(ac,'sawtooth',f), g=mkG(ac,0), lp=mkLPF(ac,170-i*10);
+    o.connect(lp); lp.connect(g); g.connect(out);
+    g.gain.setTargetAtTime(v*intensity,ac.currentTime,0.3+i*.1);
+    o.start(); ns.push(o);
+  });
+  return ns;
+}
+
+function buildNocheCaribe(ac,out){
+  const ns=[];
+  const n1=mkNoise(ac),f1=mkLPF(ac,370),g1=mkG(ac,.023);
+  n1.connect(f1);f1.connect(g1);g1.connect(out);n1.start();ns.push(n1);
+  const nw=mkNoise(ac),fw=mkBPF(ac,255,1.1),gw=mkG(ac,.048);
+  nw.connect(fw);fw.connect(gw);gw.connect(out);nw.start();
+  mkLFO(ac,.09,.032,gw.gain);ns.push(nw);
+  const nb=mkNoise(ac),fb=mkLPF(ac,680),gb=mkG(ac,.011);
+  nb.connect(fb);fb.connect(gb);gb.connect(out);nb.start();
+  mkLFO(ac,.055,170,fb.frequency);ns.push(nb);
+  for(let i=0;i<3;i++){
+    const nc=mkNoise(ac),fc=mkBPF(ac,4150+i*230,58),gc=mkG(ac,0);
+    nc.connect(fc);fc.connect(gc);gc.connect(out);nc.start();
+    let t=ac.currentTime+Math.random()*2;
+    for(let j=0;j<400;j++){
+      gc.gain.setTargetAtTime(.32+Math.random()*.38,t,.01);t+=.09+Math.random()*.1;
+      gc.gain.setTargetAtTime(0,t,.02);t+=.08+Math.random()*.32;
+    }
+    ns.push(nc);
+  }
+  const penta=[261.6,294,329.6,392,440,523.2];
+  function schF(){ setTimeout(()=>{ if(!audioActive)return; const n=2+Math.floor(Math.random()*3); let d=0;
+    for(let i=0;i<n;i++){playFlute(ac,out,penta[Math.floor(Math.random()*penta.length)]*(Math.random()>.7?2:1),.038,.5+Math.random()*.4,d);d+=420+Math.random()*480;}
+    schF(); },(7+Math.random()*14)*1000); }
+  schF();
+  function schBird(){ setTimeout(()=>{ if(!audioActive)return;
+    const o=mkOsc(ac,'sine',510+Math.random()*210),g=mkG(ac,0);
+    o.connect(g);g.connect(out);o.start();
+    const now=ac.currentTime; g.gain.setTargetAtTime(.033,now,.03);g.gain.setTargetAtTime(0,now+.3,.07);o.stop(now+1.2);
+    schBird(); },(10+Math.random()*18)*1000); }
+  schBird();
+  return ns;
+}
+
+function buildPresagio(ac,out){
+  const ns=[];
+  const nw=mkNoise(ac),fw=mkBPF(ac,310,1.2),gw=mkG(ac,.055);
+  nw.connect(fw);fw.connect(gw);gw.connect(out);nw.start();mkLFO(ac,.13,.038,gw.gain);ns.push(nw);
+  ns.push(...buildDrone(ac,out,46,.7));
+  function schHeart(){ setTimeout(()=>{ if(!audioActive)return;
+    playDrum(ac,out,52,.11,'kick');setTimeout(()=>playDrum(ac,out,48,.07,'kick'),360);
+    schHeart(); },(3.5+Math.random()*5)*1000); }
+  schHeart();
+  const minor=[220,246.9,261.6,293.7,311.1,349.2,392];
+  function schFm(){ setTimeout(()=>{ if(!audioActive)return;
+    playFlute(ac,out,minor[Math.floor(Math.random()*minor.length)],.032,.28+Math.random()*.28);
+    schFm(); },(4+Math.random()*8)*1000); }
+  schFm();
+  return ns;
+}
+
+function buildPlayaTension(ac,out){
+  const ns=[];
+  const nw=mkNoise(ac),fw=mkLPF(ac,540),gw=mkG(ac,.075);
+  nw.connect(fw);fw.connect(gw);gw.connect(out);nw.start();mkLFO(ac,.15,.052,gw.gain);ns.push(nw);
+  const nd=mkNoise(ac),fd=mkLPF(ac,72),gd=mkG(ac,.038);
+  nd.connect(fd);fd.connect(gd);gd.connect(out);nd.start();ns.push(nd);
+  const nv=mkNoise(ac),fv=mkBPF(ac,640,.75),gv=mkG(ac,.02);
+  nv.connect(fv);fv.connect(gv);gv.connect(out);nv.start();mkLFO(ac,.038,135,fv.frequency);ns.push(nv);
+  ns.push(...buildDrone(ac,out,38,1.0));
+  function schGull(){ setTimeout(()=>{ if(!audioActive)return;
+    const freq=870+Math.random()*290,og=mkOsc(ac,'sine',freq),gg=mkG(ac,0);
+    og.connect(gg);gg.connect(out);og.start();
+    og.frequency.setTargetAtTime(freq*1.11,ac.currentTime,.04);
+    og.frequency.setTargetAtTime(freq*.93,ac.currentTime+.27,.09);
+    const now=ac.currentTime; gg.gain.setTargetAtTime(.02,now,.04);gg.gain.setTargetAtTime(0,now+.44,.09);og.stop(now+1.8);
+    schGull(); },(11+Math.random()*22)*1000); }
+  schGull();
+  return ns;
+}
+
+function buildTensionConquista(ac,out){
+  const ns=[];
+  const nw=mkNoise(ac),fw=mkBPF(ac,290,1.0),gw=mkG(ac,.042);
+  nw.connect(fw);fw.connect(gw);gw.connect(out);nw.start();ns.push(nw);
+  ns.push(...buildDrone(ac,out,41,1.6));
+  const pat=[0,.58,1.08,1.52,2.28,2.65,3.02,3.75];
+  function schDrums(){
+    if(!audioActive) return;
+    pat.forEach((off,i)=>playDrum(ac,out,62+Math.random()*22,i===0||i===4?.17:.09,i===0||i===4?'kick':'snare',off*1000));
+    setTimeout(schDrums,(4.2+Math.random()*3.5)*1000);
+  }
+  schDrums();
+  const nv=mkNoise(ac),fv=mkBPF(ac,790,.85),gv=mkG(ac,.016);
+  nv.connect(fv);fv.connect(gv);gv.connect(out);nv.start();mkLFO(ac,.028,185,fv.frequency);ns.push(nv);
+  function schMetal(){ setTimeout(()=>{ if(!audioActive)return;
+    const o=mkOsc(ac,'sawtooth',1750+Math.random()*600),g=mkG(ac,0),lp=mkLPF(ac,3200);
+    o.connect(lp);lp.connect(g);g.connect(out);o.start();
+    const now=ac.currentTime; g.gain.setTargetAtTime(.028,now,.005);g.gain.setTargetAtTime(0,now+.07,.02);o.stop(now+.3);
+    schMetal(); },(7+Math.random()*14)*1000); }
+  schMetal();
+  return ns;
+}
+
+function buildSelva(ac,out){
+  const ns=[];
+  for(let i=0;i<2;i++){
+    const n=mkNoise(ac),f=mkBPF(ac,2900+i*2400,2.4),g=mkG(ac,.016);
+    n.connect(f);f.connect(g);g.connect(out);n.start();ns.push(n);
+  }
+  const na=mkNoise(ac),fa=mkLPF(ac,310),ga=mkG(ac,.015);
+  na.connect(fa);fa.connect(ga);ga.connect(out);na.start();ns.push(na);
+  [{f:1380,r:[5,11]},{f:2080,r:[8,20]},{f:880,r:[13,28]}].forEach(b=>{
+    function schB(){ const d=b.r[0]+Math.random()*(b.r[1]-b.r[0]);
+      setTimeout(()=>{ if(!audioActive)return;
+        const c=2+Math.floor(Math.random()*3);
+        for(let i=0;i<c;i++) setTimeout(()=>{
+          const fr=b.f+(Math.random()-.5)*190,ob=mkOsc(ac,'sine',fr),gb=mkG(ac,0);
+          ob.connect(gb);gb.connect(out);ob.start();
+          ob.frequency.setTargetAtTime(fr*(.87+Math.random()*.27),ac.currentTime,.042);
+          const now=ac.currentTime; gb.gain.setTargetAtTime(.042,now,.011);gb.gain.setTargetAtTime(0,now+.17+Math.random()*.1,.04);ob.stop(now+.7);
+        },i*(185+Math.random()*120));
+        schB(); },d*1000); }
+    schB();
+  });
+  function schDrop(){ setTimeout(()=>{ if(!audioActive)return;
+    const o=mkOsc(ac,'sine',1850+Math.random()*420),g=mkG(ac,0);
+    o.connect(g);g.connect(out);o.start();
+    const now=ac.currentTime; g.gain.setTargetAtTime(.033,now,.005);g.gain.setTargetAtTime(0,now+.055,.024);o.stop(now+.4);
+    schDrop(); },(4+Math.random()*11)*1000); }
+  schDrop();
+  const p5=[196,220,261.6,293.7,349.2,392,440];
+  function schFS(){ setTimeout(()=>{ if(!audioActive)return; const n=2+Math.floor(Math.random()*4); let d=0;
+    for(let i=0;i<n;i++){playFlute(ac,out,p5[Math.floor(Math.random()*p5.length)],.048,.6+Math.random()*.5,d);d+=520+Math.random()*700;}
+    schFS(); },(9+Math.random()*16)*1000); }
+  schFS();
+  return ns;
+}
+
+function buildPactoGuerra(ac,out){
+  const ns=[];
+  const n=mkNoise(ac),f=mkBPF(ac,3400,2),g=mkG(ac,.01);
+  n.connect(f);f.connect(g);g.connect(out);n.start();ns.push(n);
+  ns.push(...buildDrone(ac,out,36,2.2));
+  const warPat=[
+    {t:0,   f:68,v:.38,tp:'war'},
+    {t:.48, f:78,v:.21,tp:'snare'},
+    {t:.95, f:65,v:.32,tp:'war'},
+    {t:1.28,f:62,v:.26,tp:'war'},
+    {t:1.65,f:78,v:.19,tp:'snare'},
+    {t:2.0, f:68,v:.38,tp:'war'},
+    {t:2.38,f:72,v:.21,tp:'snare'},
+    {t:2.72,f:65,v:.3, tp:'war'},
+  ];
+  function schWar(){
+    if(!audioActive) return;
+    warPat.forEach(h=>playDrum(ac,out,h.f,h.v,h.tp,h.t*1000));
+    setTimeout(schWar,3150);
+  }
+  schWar();
+  const frig=[174.6,185,196,220,233.1,261.6,293.7];
+  function schWF(){ setTimeout(()=>{ if(!audioActive)return;
+    playFlute(ac,out,frig[Math.floor(Math.random()*frig.length)],.052,.38+Math.random()*.3);
+    schWF(); },(2+Math.random()*4.5)*1000); }
+  schWF();
+  warBurst();
+  const fl=document.getElementById('war-flash');
+  fl.classList.add('flash'); setTimeout(()=>fl.classList.remove('flash'),900);
+  return ns;
+}
+
+const SB={
+  'noche-caribe':      buildNocheCaribe,
+  'presagio':          buildPresagio,
+  'playa-tension':     buildPlayaTension,
+  'tension-conquista': buildTensionConquista,
+  'selva-profunda':    buildSelva,
+  'pacto-guerra':      buildPactoGuerra,
+};
+const SN={
+  'noche-caribe':      '🌙 Noche del Caribe',
+  'presagio':          '⚠️ Presagio',
+  'playa-tension':     '🌊 Playa · Tensión',
+  'tension-conquista': '⚔️ La Conquista',
+  'selva-profunda':    '🌿 Selva Profunda',
+  'pacto-guerra':      '🔥 Pacto de Guerra',
+};
+
+function transitionTo(sceneName){
+  if(!audioActive||sceneName===currentScene) return;
+  currentScene=sceneName;
+  if(MG) MG.gain.setTargetAtTime(0,AC.currentTime,.85);
+  const el=document.getElementById('audio-scene-name');
+  el.style.opacity=0;
+  setTimeout(()=>{el.textContent=SN[sceneName]||'';el.style.opacity=1;},380);
+  setTimeout(()=>{
+    if(!audioActive) return;
+    activeNodes.forEach(n=>{try{n.stop()}catch(e){}});
+    activeNodes=[];
+    MG=mkG(AC,0); MG.connect(AC.destination);
+    MG.gain.setTargetAtTime(.75,AC.currentTime,1.3);
+    if(SB[sceneName]) activeNodes=SB[sceneName](AC,MG);
+  },1250);
+}
+
+function toggleAudio(){
+  const btn=document.getElementById('audio-btn');
+  const icon=document.getElementById('audio-icon');
+  const label=document.getElementById('audio-label');
+  if(!audioActive){
+    AC=new(window.AudioContext||window.webkitAudioContext)();
+    MG=mkG(AC,0); MG.connect(AC.destination);
+    MG.gain.setTargetAtTime(.75,AC.currentTime,1.8);
+    audioActive=true;
+    icon.textContent='🔊'; label.textContent='Sonido activo'; btn.classList.add('active');
+    const sc=getScene()||'noche-caribe';
+    currentScene=sc; lastScene=sc;
+    activeNodes=SB[sc](AC,MG);
+    document.getElementById('audio-scene-name').textContent=SN[sc]||'';
+  } else {
+    audioActive=false;
+    if(MG) MG.gain.setTargetAtTime(0,AC.currentTime,.5);
+    setTimeout(()=>{
+      activeNodes.forEach(n=>{try{n.stop()}catch(e){}});
+      activeNodes=[];
+      if(AC){AC.close();AC=null;}
+      currentScene=null; lastScene=null;
+    },1000);
+    icon.textContent='🔇'; label.textContent='Activar sonido'; btn.classList.remove('active');
+    document.getElementById('audio-scene-name').textContent='';
+  }
+}
+
+function getScene(){
+  const mid=window.scrollY+window.innerHeight*.45;
+  let best=null;
+  document.querySelectorAll('[data-scene]').forEach(el=>{ if(el.offsetTop<=mid) best=el.dataset.scene; });
+  return best;
+}
+
+const revEls=document.querySelectorAll('.reveal');
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target);} });
+},{threshold:.12,rootMargin:'0px 0px -60px 0px'});
+revEls.forEach(el=>obs.observe(el));
+
+const PB=document.getElementById('progress-bar');
+const PCT=document.getElementById('hud-pct');
+const HUD=document.getElementById('hud');
+
+window.addEventListener('scroll',()=>{
+  const st=window.scrollY, dh=document.documentElement.scrollHeight-window.innerHeight;
+  const pct=Math.round(st/dh*100);
+  PB.style.width=pct+'%'; PCT.textContent=pct+'%';
+  HUD.classList.toggle('visible',st>window.innerHeight*.3);
+  if(audioActive){
+    const sc=getScene();
+    if(sc&&sc!==lastScene){lastScene=sc;transitionTo(sc);}
+  }
+});
+</script>
+</body>
+</html>
